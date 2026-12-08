@@ -15,6 +15,8 @@ class BaseModuleService:
     ACTION_RULES: dict[str, str] = {}
     NEGATIVE_ACTIONS: list[str] = []
     ACTION_HOLD = None
+    # 凭据类模块只允许领域流程写入，通用登记入口应拒绝手工造数
+    WRITABLE = True
 
     def list_entries(
         self,

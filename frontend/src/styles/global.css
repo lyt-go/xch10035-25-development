@@ -251,3 +251,58 @@ h2 {
     max-height: 90dvh;
   }
 }
+
+/* 归档发布凭据与开工许可视图 */
+.modal.wide { width: min(960px, 100%); }
+.data-table.compact th,
+.data-table.compact td { padding: 7px 8px; font-size: 13px; }
+.content-cell { max-width: 22em; white-space: normal; min-width: 14em; }
+.chapter-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  margin: 2px 4px 2px 0;
+  border-radius: 999px;
+  font-size: 12px;
+  background: #eef2f0;
+  color: #41564a;
+  white-space: nowrap;
+}
+.chapter-chip.signed { background: #e3f2e8; color: #1f6f43; }
+.chapter-chip.unsigned { background: #fdecec; color: #b3261e; }
+.tag-ok { color: #1f6f43; font-weight: 600; }
+.tag-warn { color: #b3261e; font-weight: 600; }
+.link-tag {
+  display: inline-block;
+  background: #e8f0fb;
+  color: #1d5aa6;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin: 2px 4px 2px 0;
+  white-space: nowrap;
+}
+.publish-box,
+.decision-box,
+.trace-box {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 10px 0 18px;
+  background: #fafcfb;
+}
+.pick-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 14px 4px 0;
+  white-space: nowrap;
+}
+.trace-box .snapshot { color: #41564a; margin: 2px 0 6px 12px; }
+textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+}
+h3, h4 { margin: 18px 0 10px; }

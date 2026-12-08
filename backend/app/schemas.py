@@ -29,3 +29,46 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class ChapterPayload(BaseModel):
+    """档案章节工作稿：标题与内容由档案员维护，签审由审核动作单独确认。"""
+    code: str
+    title: str = ""
+    content: str = ""
+
+
+class SignChapterPayload(BaseModel):
+    code: str
+    reviewer: str = ""
+
+
+class PublicationPayload(BaseModel):
+    """确认发布只包含显式选中的章节；未签审章节即使混入也会被拒绝。"""
+    chapter_codes: list[str]
+    publisher: str = ""
+
+
+class PermitPayload(BaseModel):
+    """开工许可只引用归档发布凭据中已发布的章节段。"""
+    plan_code: str
+    publication_id: int
+    chapter_codes: list[str]
+    keeper: str = ""
+
+
+class PermitStartPayload(BaseModel):
+    chapter_codes: list[str]
+    start_time: str = ""
+
+
+class MaterialPayload(BaseModel):
+    permit_id: int
+    chapter_code: str
+    material_name: str
+    quantity: str = ""
+    keeper: str = ""
+
+
+class MaterialReturnPayload(BaseModel):
+    remark: str | None = None

@@ -5,7 +5,13 @@ from app.services.base import BaseModuleService
 from app.services.tree_register import TreeRegisterService
 from app.services.growth_monitor import GrowthMonitorService
 from app.services.soil_test import SoilTestService
-from app.services.conserve_plan import ConservePlanService
+from app.services.archive_report import ArchiveReportService
+from app.services.conserve_plan import (
+    ArchivePublicationService,
+    ConservePermitService,
+    ConservePlanService,
+    MaterialRequisitionService,
+)
 from app.services.pest_control import PestControlService
 from app.services.cavity_detect import CavityDetectService
 from app.services.pruning_record import PruningRecordService
@@ -21,7 +27,6 @@ from app.services.fertilizer_plan import FertilizerPlanService
 from app.services.surround_env import SurroundEnvService
 from app.services.propagation import PropagationService
 from app.services.emergency_rescue import EmergencyRescueService
-from app.services.archive_report import ArchiveReportService
 
 SERVICES: dict[str, BaseModuleService] = {
     "tree_register": TreeRegisterService(),
@@ -44,6 +49,9 @@ SERVICES: dict[str, BaseModuleService] = {
     "propagation": PropagationService(),
     "emergency_rescue": EmergencyRescueService(),
     "archive_report": ArchiveReportService(),
+    "archive_publication": ArchivePublicationService(),
+    "conserve_permit": ConservePermitService(),
+    "material_requisition": MaterialRequisitionService(),
 }
 
 

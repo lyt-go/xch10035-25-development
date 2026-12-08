@@ -85,6 +85,11 @@ def get_entry(module: str, entry_id: int) -> dict[str, Any]:
 @router.post("/{module}", response_model=ActionResult)
 def create_entry(module: str, payload: EntryPayload) -> ActionResult:
     service = require_service(module)
+    if not getattr(service, "WRITABLE", True):
+        return ActionResult(
+            ok=False,
+            message=f"{service.ENTITY}只能通过归档发布/开工许可凭据流程生成，不支持手工登记",
+        )
     entry, missing = service.create_entry(payload.values)
     if missing:
         return ActionResult(ok=False, message=f"缺少必填字段：{'、'.join(missing)}")

@@ -16,6 +16,7 @@
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
 │   ├── app/routers/resource.py  通用查询/导出/登记/动作接口
+│   ├── app/routers/archive.py   归档发布凭据与开工许可接口
 │   ├── app/services/<key>.py    每个模块独立领域逻辑
 │   ├── app/services/base.py     共享服务骨架
 │   └── app/store.py          内存数据仓库与示例数据
@@ -70,6 +71,29 @@ npm run dev
 | 繁殖培育 | `propagation` | 繁殖记录 | 繁殖编号、母树编号、繁殖方式 |
 | 应急救护 | `emergency_rescue` | 救护记录 | 救护编号、古树编号、受灾类型 |
 | 保护档案 | `archive_report` | 档案记录 | 档案编号、古树编号、档案类型 |
+| 归档发布凭据 | `archive_publication` | 发布凭据 | 凭据编号、档案编号、档案版本、选入章节 |
+| 养护开工许可 | `conserve_permit` | 开工许可 | 许可编号、方案编号、发布凭据编号、章节段 |
+| 材料领用 | `material_requisition` | 材料领用 | 领用编号、许可编号、章节代码、材料名称 |
+
+## 归档发布凭据与开工许可
+
+保护档案以「章节工作稿 + 确认发布凭据」区分工作稿与已采用档案摘要：
+
+- 章节工作稿（`archive_report.chapters`）带签审标记，只有**已签审**章节才能确认发布；
+  发布后再改工作稿会升档案版本并回到未签审，已发布快照不受影响。
+- 确认发布是两阶段动作：`POST /api/archive_report/{id}/publications` 发起（落「发布中」凭据），
+  `POST /api/archive_report/{id}/publications/confirm` 确认。回应中断后回到原记录续办，
+  重复确认幂等取回原发布结果；单次发布只包含显式选中的章节，未签审章节（如补植地点工作稿）一律拒绝。
+- 养护方案凭归档发布凭据签发开工许可（`POST /api/conserve_plan/permits`），许可只收录凭据中
+  已发布的章节段。同方案同章节段互斥：**已开工**段拒绝被新许可覆盖、原发布内容持续可查；
+  **未开工**旧段在新许可签发时失效，对应已领材料转「待退回」，可办理退回或按仍有效许可留用。
+- 凭证裁决视图 `GET /api/conserve_plan/{方案编号}/permit-decision` 回答「西段能否保留开工、
+  东段材料如何交回、是否需分段重新办理」；追溯接口
+  `GET /api/archive_report/{id}/chapters/{code}/trace` 回答「哪版哪一段进入现场」。
+- 三个凭据模块（`archive_publication`、`conserve_permit`、`material_requisition`）只读查询/导出，
+  通用登记接口拒绝手工造数，记录只能由上述凭据流程生成。
+- 前端「保护档案」（`/archive_manage`）管理章节、签审与确认发布；
+  「养护开工许可」（`/permit_manage`）签发许可、章节段开工、领料退回与裁决查询。
 
 ## 约定
 

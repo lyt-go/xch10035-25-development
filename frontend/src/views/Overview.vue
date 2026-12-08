@@ -124,6 +124,8 @@ const MODULE_NAME_MAP: Record<string, string> = {
   'heritage_sign': '铭牌管理', 'light_condition': '光照条件', 'risk_assess': '风险评估',
   'fertilizer_plan': '施肥方案', 'surround_env': '周边环境', 'propagation': '繁殖培育',
   'emergency_rescue': '应急救护', 'archive_report': '保护档案',
+  'archive_publication': '归档发布凭据', 'conserve_permit': '养护开工许可',
+  'material_requisition': '材料领用',
 }
 
 async function reload() {

@@ -45,10 +45,10 @@ class TestSeedData:
     """验证种子数据结构和内容正确性。"""
 
     def test_modules_all_have_data(self, fresh_client):
-        """所有20个模块都应有种子数据。"""
+        """所有业务模块都应有种子数据。"""
         from app.store import store
         names = store.module_names()
-        assert len(names) == 20, f"应有20个模块，实际 {len(names)}"
+        assert len(names) == 23, f"应有23个模块，实际 {len(names)}"
         for name in names:
             rows = store.rows(name)
             assert len(rows) > 0, f"模块 {name} 应有种子数据"
@@ -152,7 +152,7 @@ class TestStateTransitions:
         assert data["entry"]["status"] == "养分不足"
 
     def test_conserve_plan_workflow(self, fresh_client):
-        """养护方案完整流程：编制中 -> 提交审批 -> 开始实施 -> 验收完成。"""
+        """完整流程：编制中 -> 提交审批；开工须凭发布凭据签发许可并对章节段开工；再验收。"""
         # 提交审批
         resp = fresh_client.post(
             "/api/conserve_plan/1/actions",
@@ -161,7 +161,33 @@ class TestStateTransitions:
         assert resp.status_code == 200
         assert resp.json()["entry"]["status"] == "待审批"
 
-        # 开始实施
+        # 没有已开工许可段时，通用开始实施动作被拒绝
+        resp = fresh_client.post(
+            "/api/conserve_plan/1/actions",
+            json={"action": "开始实施"}
+        )
+        assert resp.json()["ok"] is False
+
+        # 凭证链路：用已发布凭据 PUB-2026-0001 为 CONS-0001 签发许可并开工
+        resp = fresh_client.post(
+            "/api/conserve_plan/permits",
+            json={
+                "plan_code": "CONS-0001",
+                "publication_id": 1,
+                "chapter_codes": ["C1"],
+                "keeper": "陈工程师",
+            },
+        )
+        assert resp.json()["ok"] is True, resp.json()["message"]
+        permit_id = resp.json()["entry"]["id"]
+        resp = fresh_client.post(
+            f"/api/conserve_plan/permits/{permit_id}/start",
+            json={"chapter_codes": ["C1"]},
+        )
+        assert resp.json()["ok"] is True
+        assert resp.json()["entry"]["章节段"][0]["status"] == "已开工"
+
+        # 方案随许可段开工进入实施中
         resp = fresh_client.post(
             "/api/conserve_plan/1/actions",
             json={"action": "开始实施"}
@@ -364,14 +390,14 @@ class TestAPI:
         assert resp.status_code == 200
         data = resp.json()
         assert data["ok"] is True
-        assert data["modules"] == 20
+        assert data["modules"] == 23
 
     def test_overview_has_all_modules(self, fresh_client):
         """运营概览应包含所有模块的统计信息。"""
         resp = fresh_client.get("/api/overview")
         assert resp.status_code == 200
         data = resp.json()
-        assert len(data["modules"]) == 20
+        assert len(data["modules"]) == 23
         assert len(data["cards"]) == 4
 
     def test_list_entries_with_filters(self, fresh_client):
